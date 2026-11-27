@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bibliothèque{% endblock %}
+
+{% block body %}
+    <h1>Gestion de la bibliothèque</h1>
+
+    {% if app.user %}
+        <p>Bienvenue {{ app.user }} —
+           <a href="{{ path('app_logout') }}">Déconnexion</a></p>
+
+        {% if is_granted('ROLE_AGENT') %}
+            <p><strong>Espace Agent bibliothèque</strong></p>
+        {% elseif is_granted('ROLE_ETUDIANT') %}
+            <p><strong>Espace Étudiant</strong></p>
+        {% endif %}
+    {% else %}
+        <a href="{{ path('app_login') }}">Connexion</a> |
+        <a href="{{ path('app_register') }}">Inscription</a>
+    {% endif %}
+{% endblock %}
