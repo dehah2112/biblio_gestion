@@ -10,8 +10,14 @@
            <a href="{{ path('app_logout') }}">Déconnexion</a></p>
 
         {% if is_granted('ROLE_AGENT') %}
-            <p><strong>Espace Agent bibliothèque</strong></p>
-        {% elseif is_granted('ROLE_ETUDIANT') %}
+    <p><strong>Espace Agent bibliothèque</strong></p>
+    <ul>
+        <li><a href="{{ path('app_categorie_index') }}">Catégories</a></li>
+        <li><a href="{{ path('app_editeur_index') }}">Éditeurs</a></li>
+        <li><a href="{{ path('app_auteur_index') }}">Auteurs</a></li>
+        <li><a href="{{ path('app_livre_index') }}">Livres</a></li>
+    </ul>
+     {% elseif is_granted('ROLE_ETUDIANT') %}
             <p><strong>Espace Étudiant</strong></p>
         {% endif %}
     {% else %}
