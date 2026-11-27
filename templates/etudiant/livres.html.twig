@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue des livres{% endblock %}
+
+{% block body %}
+    <h1>Catalogue des livres</h1>
+
+    {{ form_start(form) }}
+        {{ form_row(form.categorie) }}
+        {{ form_row(form.auteur) }}
+        {{ form_row(form.editeur) }}
+        <button type="submit">Rechercher</button>
+        <a href="{{ path('app_etudiant_livres') }}">Réinitialiser</a>
+    {{ form_end(form) }}
+
+    <p>{{ livres|length }} livre(s) trouvé(s)</p>
+
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Auteur(s)</th>
+                <th>Éditeur</th>
+                <th>Catégorie</th>
+                <th>Date d'édition</th>
+                <th>Exemplaires</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for livre in livres %}
+            <tr>
+                <td>{{ livre.titre }}</td>
+                <td>{{ livre.auteurs|join(', ') }}</td>
+                <td>{{ livre.editeur }}</td>
+                <td>{{ livre.categorie }}</td>
+                <td>{{ livre.dateEdition|date('d/m/Y') }}</td>
+                <td>{{ livre.nbExemplaires }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6">Aucun livre ne correspond à votre recherche.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p><a href="{{ path('app_home') }}">← Accueil</a></p>
+{% endblock %}

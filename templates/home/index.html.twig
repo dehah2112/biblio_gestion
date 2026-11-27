@@ -18,8 +18,11 @@
         <li><a href="{{ path('app_livre_index') }}">Livres</a></li>
     </ul>
      {% elseif is_granted('ROLE_ETUDIANT') %}
-            <p><strong>Espace Étudiant</strong></p>
-        {% endif %}
+    <p><strong>Espace Étudiant</strong></p>
+    <ul>
+        <li><a href="{{ path('app_etudiant_livres') }}">Catalogue des livres</a></li>
+    </ul>
+     {% endif %}
     {% else %}
         <a href="{{ path('app_login') }}">Connexion</a> |
         <a href="{{ path('app_register') }}">Inscription</a>

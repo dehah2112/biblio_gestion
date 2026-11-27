@@ -2,6 +2,9 @@
 
 namespace App\Repository;
 
+use App\Entity\Auteur;
+use App\Entity\Categorie;
+use App\Entity\Editeur;
 use App\Entity\Livre;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -16,28 +19,35 @@ class LivreRepository extends ServiceEntityRepository
         parent::__construct($registry, Livre::class);
     }
 
-//    /**
-//     * @return Livre[] Returns an array of Livre objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('l')
-//            ->andWhere('l.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('l.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Recherche des livres par catégorie, auteur et/ou éditeur.
+     * Chaque critère est facultatif : s'il vaut null, il est ignoré.
+     *
+     * @return Livre[]
+     */
+    public function rechercher(?Categorie $categorie, ?Auteur $auteur, ?Editeur $editeur): array
+    {
+        $qb = $this->createQueryBuilder('l')
+            ->join('l.editeur', 'e')->addSelect('e')
+            ->join('l.categorie', 'c')->addSelect('c')
+            ->leftJoin('l.auteurs', 'a')->addSelect('a')
+            ->orderBy('l.titre', 'ASC');
 
-//    public function findOneBySomeField($value): ?Livre
-//    {
-//        return $this->createQueryBuilder('l')
-//            ->andWhere('l.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        if ($categorie) {
+            $qb->andWhere('l.categorie = :categorie')
+               ->setParameter('categorie', $categorie);
+        }
+
+        if ($editeur) {
+            $qb->andWhere('l.editeur = :editeur')
+               ->setParameter('editeur', $editeur);
+        }
+
+        if ($auteur) {
+            $qb->andWhere(':auteur MEMBER OF l.auteurs')
+               ->setParameter('auteur', $auteur);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }
