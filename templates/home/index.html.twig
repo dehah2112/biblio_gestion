@@ -12,16 +12,20 @@
         {% if is_granted('ROLE_AGENT') %}
     <p><strong>Espace Agent bibliothèque</strong></p>
     <ul>
-        <li><a href="{{ path('app_categorie_index') }}">Catégories</a></li>
-        <li><a href="{{ path('app_editeur_index') }}">Éditeurs</a></li>
-        <li><a href="{{ path('app_auteur_index') }}">Auteurs</a></li>
-        <li><a href="{{ path('app_livre_index') }}">Livres</a></li>
-    </ul>
+    <li><a href="{{ path('app_categorie_index') }}">Catégories</a></li>
+    <li><a href="{{ path('app_editeur_index') }}">Éditeurs</a></li>
+    <li><a href="{{ path('app_auteur_index') }}">Auteurs</a></li>
+    <li><a href="{{ path('app_livre_index') }}">Livres</a></li>
+    <li><a href="{{ path('app_agent_reservations') }}">Réservations en attente / Enregistrer un emprunt</a></li>
+    <li><a href="{{ path('app_agent_emprunts') }}">Emprunts et retours</a></li>
+    <li><a href="{{ path('app_agent_non_retournes') }}">Livres non retournés</a></li>
+    <li><a href="{{ path('app_agent_utilisateurs') }}">Utilisateurs</a></li>
+     </ul>
      {% elseif is_granted('ROLE_ETUDIANT') %}
     <p><strong>Espace Étudiant</strong></p>
-    <li><a href="{{ path('app_etudiant_reservations') }}">Mes réservations</a></li>
     <ul>
         <li><a href="{{ path('app_etudiant_livres') }}">Catalogue des livres</a></li>
+        <li><a href="{{ path('app_etudiant_reservations') }}">Mes réservations</a></li>
     </ul>
      {% endif %}
     {% else %}

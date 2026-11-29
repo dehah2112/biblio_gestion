@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservations en attente{% endblock %}
+
+{% block body %}
+    <h1>Réservations en attente</h1>
+
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <p class="flash-{{ type }}"><strong>{{ message }}</strong></p>
+        {% endfor %}
+    {% endfor %}
+
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>Livre</th>
+                <th>Étudiant</th>
+                <th>Réservé le</th>
+                <th>Expire le</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for reservation in reservations %}
+            <tr>
+                <td>{{ reservation.livre.titre }}</td>
+                <td>{{ reservation.etudiant }} ({{ reservation.etudiant.email }})</td>
+                <td>{{ reservation.dateReservation|date('d/m/Y H:i') }}</td>
+                <td>{{ reservation.dateReservation|date_modify('+24 hours')|date('d/m/Y H:i') }}</td>
+                <td>
+                    <form method="post" action="{{ path('app_agent_emprunter', {id: reservation.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('emprunter' ~ reservation.id) }}">
+                        <button type="submit">Enregistrer l'emprunt</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5">Aucune réservation en attente.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p><a href="{{ path('app_home') }}">← Accueil</a></p>
+{% endblock %}

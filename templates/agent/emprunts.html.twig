@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block body %}
+    <h1>{{ titre }}</h1>
+
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <p class="flash-{{ type }}"><strong>{{ message }}</strong></p>
+        {% endfor %}
+    {% endfor %}
+
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>Livre</th>
+                <th>Étudiant</th>
+                <th>Emprunté le</th>
+                <th>Retour prévu</th>
+                <th>Retourné le</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for emprunt in emprunts %}
+            {% set enRetard = emprunt.dateRetour is null and emprunt.dateRetourPrevue|date('Y-m-d') < 'now'|date('Y-m-d') %}
+            <tr>
+                <td>{{ emprunt.livre.titre }}</td>
+                <td>{{ emprunt.etudiant }}</td>
+                <td>{{ emprunt.dateEmprunt|date('d/m/Y H:i') }}</td>
+                <td>
+                    {{ emprunt.dateRetourPrevue|date('d/m/Y') }}
+                    {% if enRetard %}<strong>(EN RETARD)</strong>{% endif %}
+                </td>
+                <td>{{ emprunt.dateRetour ? emprunt.dateRetour|date('d/m/Y H:i') : '—' }}</td>
+                <td>
+                    {% if emprunt.dateRetour is null %}
+                        <form method="post" action="{{ path('app_agent_retour', {id: emprunt.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('retour' ~ emprunt.id) }}">
+                            <button type="submit">Enregistrer le retour</button>
+                        </form>
+                    {% else %}
+                        Retourné
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6">Aucun emprunt.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p>
+        <a href="{{ path('app_agent_emprunts') }}">Tous les emprunts</a> |
+        <a href="{{ path('app_agent_non_retournes') }}">Non retournés</a> |
+        <a href="{{ path('app_home') }}">← Accueil</a>
+    </p>
+{% endblock %}
