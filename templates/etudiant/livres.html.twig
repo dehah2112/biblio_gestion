@@ -5,6 +5,12 @@
 {% block body %}
     <h1>Catalogue des livres</h1>
 
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <p class="flash-{{ type }}"><strong>{{ message }}</strong></p>
+        {% endfor %}
+    {% endfor %}
+
     {{ form_start(form) }}
         {{ form_row(form.categorie) }}
         {{ form_row(form.auteur) }}
@@ -23,24 +29,39 @@
                 <th>Éditeur</th>
                 <th>Catégorie</th>
                 <th>Date d'édition</th>
-                <th>Exemplaires</th>
+                <th>Disponibles</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
         {% for livre in livres %}
+            {% set dispo = disponibles[livre.id] %}
             <tr>
                 <td>{{ livre.titre }}</td>
                 <td>{{ livre.auteurs|join(', ') }}</td>
                 <td>{{ livre.editeur }}</td>
                 <td>{{ livre.categorie }}</td>
                 <td>{{ livre.dateEdition|date('d/m/Y') }}</td>
-                <td>{{ livre.nbExemplaires }}</td>
+                <td>{{ dispo }} / {{ livre.nbExemplaires }}</td>
+                <td>
+                    {% if dispo > 0 %}
+                        <form method="post" action="{{ path('app_etudiant_reserver', {id: livre.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reserver' ~ livre.id) }}">
+                            <button type="submit">Réserver</button>
+                        </form>
+                    {% else %}
+                        Indisponible
+                    {% endif %}
+                </td>
             </tr>
         {% else %}
-            <tr><td colspan="6">Aucun livre ne correspond à votre recherche.</td></tr>
+            <tr><td colspan="7">Aucun livre ne correspond à votre recherche.</td></tr>
         {% endfor %}
         </tbody>
     </table>
 
-    <p><a href="{{ path('app_home') }}">← Accueil</a></p>
+    <p>
+        <a href="{{ path('app_etudiant_reservations') }}">Mes réservations</a> |
+        <a href="{{ path('app_home') }}">← Accueil</a>
+    </p>
 {% endblock %}

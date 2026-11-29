@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+
+{% block body %}
+    <h1>Mes réservations</h1>
+
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>Livre</th>
+                <th>Réservé le</th>
+                <th>Expire le</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for reservation in reservations %}
+            <tr>
+                <td>{{ reservation.livre.titre }}</td>
+                <td>{{ reservation.dateReservation|date('d/m/Y H:i') }}</td>
+                <td>{{ reservation.dateReservation|date_modify('+24 hours')|date('d/m/Y H:i') }}</td>
+                <td>
+                    {% if reservation.statut == 'EN_ATTENTE' %}
+                        En attente d'emprunt
+                    {% elseif reservation.statut == 'CONVERTIE' %}
+                        Emprunté
+                    {% else %}
+                        Annulée (délai de 24 h dépassé)
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucune réservation.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p>
+        <a href="{{ path('app_etudiant_livres') }}">Catalogue</a> |
+        <a href="{{ path('app_home') }}">← Accueil</a>
+    </p>
+{% endblock %}

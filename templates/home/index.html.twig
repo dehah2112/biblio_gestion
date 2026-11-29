@@ -19,6 +19,7 @@
     </ul>
      {% elseif is_granted('ROLE_ETUDIANT') %}
     <p><strong>Espace Étudiant</strong></p>
+    <li><a href="{{ path('app_etudiant_reservations') }}">Mes réservations</a></li>
     <ul>
         <li><a href="{{ path('app_etudiant_livres') }}">Catalogue des livres</a></li>
     </ul>
