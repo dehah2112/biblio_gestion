@@ -1,36 +1,119 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Bibliothèque{% endblock %}
+{% block title %}Accueil{% endblock %}
 
 {% block body %}
-    <h1>Gestion de la bibliothèque</h1>
 
-    {% if app.user %}
-        <p>Bienvenue {{ app.user }} —
-           <a href="{{ path('app_logout') }}">Déconnexion</a></p>
+{# ================= VISITEUR NON CONNECTÉ ================= #}
+{% if not app.user %}
+    <div class="p-5 mb-4 bg-white rounded-3 shadow-sm text-center">
+        <i class="bi bi-book-half display-1 text-primary"></i>
+        <h1 class="display-5 fw-bold mt-3">Bibliothèque de l'ISET Sfax</h1>
+        <p class="lead text-muted">Consultez le catalogue, réservez vos livres en ligne
+            et venez les emprunter sous 24 heures.</p>
+        <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg me-2">
+            <i class="bi bi-box-arrow-in-right"></i> Se connecter</a>
+        <a href="{{ path('app_register') }}" class="btn btn-outline-primary btn-lg">
+            <i class="bi bi-person-plus"></i> Créer un compte étudiant</a>
+    </div>
 
-        {% if is_granted('ROLE_AGENT') %}
-    <p><strong>Espace Agent bibliothèque</strong></p>
-    <ul>
-    <li><a href="{{ path('app_categorie_index') }}">Catégories</a></li>
-    <li><a href="{{ path('app_editeur_index') }}">Éditeurs</a></li>
-    <li><a href="{{ path('app_auteur_index') }}">Auteurs</a></li>
-    <li><a href="{{ path('app_livre_index') }}">Livres</a></li>
-    <li><a href="{{ path('app_agent_reservations') }}">Réservations en attente / Enregistrer un emprunt</a></li>
-    <li><a href="{{ path('app_agent_emprunts') }}">Emprunts et retours</a></li>
-    <li><a href="{{ path('app_agent_non_retournes') }}">Livres non retournés</a></li>
-    <li><a href="{{ path('app_agent_utilisateurs') }}">Utilisateurs</a></li>
-    <li><a href="{{ path('app_agent_relances') }}">Relances des retards (agent IA)</a></li>
-     </ul>
-     {% elseif is_granted('ROLE_ETUDIANT') %}
-    <p><strong>Espace Étudiant</strong></p>
-    <ul>
-        <li><a href="{{ path('app_etudiant_livres') }}">Catalogue des livres</a></li>
-        <li><a href="{{ path('app_etudiant_reservations') }}">Mes réservations</a></li>
-    </ul>
-     {% endif %}
-    {% else %}
-        <a href="{{ path('app_login') }}">Connexion</a> |
-        <a href="{{ path('app_register') }}">Inscription</a>
+{# ================= AGENT BIBLIOTHÈQUE ================= #}
+{% elseif is_granted('ROLE_AGENT') %}
+    <h1 class="h3 mb-4"><i class="bi bi-speedometer2"></i> Tableau de bord — Agent bibliothèque</h1>
+
+    {% if stats.retards > 0 %}
+        <div class="alert alert-warning d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-exclamation-triangle-fill"></i>
+                <strong>{{ stats.retards }} emprunt(s) en retard.</strong>
+                L'agent IA peut préparer les e-mails de relance.</span>
+            <a href="{{ path('app_agent_relances') }}" class="btn btn-warning btn-sm">
+                <i class="bi bi-robot"></i> Préparer les relances</a>
+        </div>
     {% endif %}
+
+    <div class="row g-3 mb-4">
+        {% set cartes = [
+            {titre: 'Livres au catalogue', valeur: stats.livres, icone: 'bi-book', couleur: 'primary', lien: path('app_livre_index')},
+            {titre: 'Réservations en attente', valeur: stats.reservations, icone: 'bi-hourglass-split', couleur: 'info', lien: path('app_agent_reservations')},
+            {titre: 'Emprunts en cours', valeur: stats.empruntsEnCours, icone: 'bi-arrow-left-right', couleur: 'success', lien: path('app_agent_non_retournes')},
+            {titre: 'Emprunts en retard', valeur: stats.retards, icone: 'bi-alarm', couleur: 'danger', lien: path('app_agent_non_retournes')},
+            {titre: 'Utilisateurs', valeur: stats.utilisateurs, icone: 'bi-people', couleur: 'secondary', lien: path('app_agent_utilisateurs')},
+        ] %}
+
+        {% for carte in cartes %}
+            <div class="col-sm-6 col-lg">
+                <a href="{{ carte.lien }}" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 border-start border-4 border-{{ carte.couleur }}">
+                        <div class="card-body d-flex align-items-center">
+                            <i class="bi {{ carte.icone }} fs-1 text-{{ carte.couleur }} me-3"></i>
+                            <div>
+                                <div class="fs-3 fw-bold text-dark">{{ carte.valeur }}</div>
+                                <div class="small text-muted">{{ carte.titre }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold"><i class="bi bi-lightning-charge"></i> Actions rapides</div>
+        <div class="card-body d-flex flex-wrap gap-2">
+            <a href="{{ path('app_livre_new') }}" class="btn btn-outline-primary"><i class="bi bi-plus-circle"></i> Ajouter un livre</a>
+            <a href="{{ path('app_agent_reservations') }}" class="btn btn-outline-success"><i class="bi bi-box-arrow-right"></i> Enregistrer un emprunt</a>
+            <a href="{{ path('app_agent_non_retournes') }}" class="btn btn-outline-secondary"><i class="bi bi-box-arrow-in-left"></i> Enregistrer un retour</a>
+            <a href="{{ path('app_agent_relances') }}" class="btn btn-outline-warning"><i class="bi bi-robot"></i> Relances IA</a>
+        </div>
+    </div>
+
+{# ================= ÉTUDIANT ================= #}
+{% elseif is_granted('ROLE_ETUDIANT') %}
+    <h1 class="h3 mb-4">Bonjour {{ app.user.prenom }} 👋</h1>
+
+    {% if stats.retards > 0 %}
+        <div class="alert alert-danger">
+            <i class="bi bi-alarm-fill"></i>
+            Vous avez <strong>{{ stats.retards }} livre(s) en retard</strong>.
+            Merci de les rapporter rapidement à la bibliothèque.
+        </div>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 text-center p-3">
+                <i class="bi bi-book fs-1 text-primary"></i>
+                <div class="fs-3 fw-bold">{{ stats.livres }}</div>
+                <div class="text-muted">Livres au catalogue</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 text-center p-3">
+                <i class="bi bi-hourglass-split fs-1 text-info"></i>
+                <div class="fs-3 fw-bold">{{ stats.reservations }}</div>
+                <div class="text-muted">Réservation(s) en attente</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 text-center p-3">
+                <i class="bi bi-journal-check fs-1 text-success"></i>
+                <div class="fs-3 fw-bold">{{ stats.emprunts }}</div>
+                <div class="text-muted">Livre(s) emprunté(s)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_etudiant_livres') }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-search"></i> Parcourir le catalogue</a>
+        <a href="{{ path('app_etudiant_reservations') }}" class="btn btn-outline-primary btn-lg">
+            <i class="bi bi-bookmark-check"></i> Mes réservations</a>
+    </div>
+
+    <p class="text-muted small mt-3">
+        <i class="bi bi-info-circle"></i> Une réservation est annulée automatiquement
+        si le livre n'est pas emprunté dans les 24 heures. Durée d'un emprunt : 14 jours.
+    </p>
+{% endif %}
+
 {% endblock %}
