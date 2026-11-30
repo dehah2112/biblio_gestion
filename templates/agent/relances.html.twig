@@ -1,55 +1,86 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Relances des retards{% endblock %}
+{% block title %}Relances IA{% endblock %}
 
 {% block body %}
-    <h1>Relances des emprunts en retard (agent IA)</h1>
+    <div class="d-flex align-items-center mb-1">
+        <i class="bi bi-robot fs-2 text-primary me-2"></i>
+        <h1 class="h3 mb-0">Agent IA de suivi des emprunts et de relance</h1>
+    </div>
+    <p class="text-muted">L'agent détecte les emprunts en retard, identifie les lecteurs
+        et rédige des e-mails personnalisés. <strong>Rien n'est envoyé sans votre validation.</strong></p>
 
-    {% for type, messages in app.flashes %}
-        {% for message in messages %}
-            <p class="flash-{{ type }}"><strong>{{ message }}</strong></p>
-        {% endfor %}
-    {% endfor %}
+    {# ---------- Étape 1 : génération ---------- #}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <span class="badge bg-secondary me-1">Étape 1</span>
+                <strong>{{ nbRetards }}</strong> emprunt(s) actuellement en retard.
+            </div>
+            <form method="post" action="{{ path('app_agent_relances_generer') }}"
+                  onsubmit="this.querySelector('button').disabled = true; this.querySelector('.spinner-border').classList.remove('d-none');">
+                <input type="hidden" name="_token" value="{{ csrf_token('relance_generer') }}">
+                <button type="submit" class="btn btn-primary" {{ nbRetards == 0 ? 'disabled' }}>
+                    <span class="spinner-border spinner-border-sm d-none"></span>
+                    <i class="bi bi-stars"></i> Générer les relances avec l'IA
+                </button>
+            </form>
+        </div>
+    </div>
 
-    <p>{{ nbRetards }} emprunt(s) actuellement en retard.</p>
-
-    <form method="post" action="{{ path('app_agent_relances_generer') }}">
-        <input type="hidden" name="_token" value="{{ csrf_token('relance_generer') }}">
-        <button type="submit" {{ nbRetards == 0 ? 'disabled' }}>Générer les relances avec l'IA</button>
-    </form>
-
+    {# ---------- Étape 2 : validation humaine ---------- #}
     {% if brouillons is not empty %}
-        <h2>Brouillons à valider</h2>
-        <p>Relisez et modifiez chaque e-mail, cochez ceux à envoyer, puis validez.</p>
-
-        <form method="post" action="{{ path('app_agent_relances_envoyer') }}">
+        <form method="post" action="{{ path('app_agent_relances_envoyer') }}"
+              onsubmit="return confirm('Envoyer les e-mails cochés ?');">
             <input type="hidden" name="_token" value="{{ csrf_token('relance_envoyer') }}">
 
+            <h2 class="h5 mb-3"><span class="badge bg-secondary me-1">Étape 2</span>
+                Relisez, modifiez et validez les brouillons</h2>
+
             {% for b in brouillons %}
-                <fieldset style="margin-bottom: 1em">
-                    <legend>
-                        <strong>{{ b.lecteur }}</strong> &lt;{{ b.email }}&gt; —
-                        « {{ b.livre }} » — {{ b.jours }} jour(s) de retard
-                    </legend>
-
-                    <label>Sujet</label><br>
-                    <input type="text" name="relances[{{ b.emprunt_id }}][sujet]"
-                           value="{{ b.sujet }}" size="80" required><br>
-
-                    <label>Message</label><br>
-                    <textarea name="relances[{{ b.emprunt_id }}][corps]"
-                              rows="10" cols="80" required>{{ b.corps }}</textarea><br>
-
-                    <label>
-                        <input type="checkbox" name="relances[{{ b.emprunt_id }}][envoyer]" value="1" checked>
-                        Envoyer cet e-mail
-                    </label>
-                </fieldset>
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-person-circle"></i> <strong>{{ b.lecteur }}</strong>
+                            <span class="text-muted">&lt;{{ b.email }}&gt;</span>
+                        </div>
+                        <div>
+                            <span class="badge bg-light text-dark border">« {{ b.livre }} »</span>
+                            <span class="badge bg-danger">{{ b.jours }} jour(s) de retard</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Sujet</label>
+                            <input type="text" class="form-control"
+                                   name="relances[{{ b.emprunt_id }}][sujet]" value="{{ b.sujet }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Message <small class="text-muted">(rédigé par l'IA, modifiable)</small></label>
+                            <textarea class="form-control" rows="9"
+                                      name="relances[{{ b.emprunt_id }}][corps]" required>{{ b.corps }}</textarea>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="envoyer{{ b.emprunt_id }}"
+                                   name="relances[{{ b.emprunt_id }}][envoyer]" value="1" checked>
+                            <label class="form-check-label" for="envoyer{{ b.emprunt_id }}">Envoyer cet e-mail</label>
+                        </div>
+                    </div>
+                </div>
             {% endfor %}
 
-            <button type="submit">Valider et envoyer les e-mails cochés</button>
+            <button type="submit" class="btn btn-success btn-lg">
+                <i class="bi bi-send-check"></i> Valider et envoyer les e-mails cochés
+            </button>
         </form>
+    {% elseif nbRetards > 0 %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Cliquez sur <strong>Générer les relances avec l'IA</strong>
+            pour obtenir les brouillons d'e-mails.
+        </div>
+    {% else %}
+        <div class="alert alert-success">
+            <i class="bi bi-emoji-smile"></i> Aucun emprunt en retard, aucune relance nécessaire.
+        </div>
     {% endif %}
-
-    <p><a href="{{ path('app_home') }}">← Accueil</a></p>
 {% endblock %}

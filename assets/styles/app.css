@@ -1,4 +1,5 @@
 .navbar .nav-link,
-.navbar .navbar-text {
+.navbar .navbar-text,
+.navbar .btn {
     white-space: nowrap;
 }

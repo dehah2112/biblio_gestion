@@ -3,43 +3,54 @@
 {% block title %}Réservations en attente{% endblock %}
 
 {% block body %}
-    <h1>Réservations en attente</h1>
+    <h1 class="h3 mb-1"><i class="bi bi-hourglass-split"></i> Réservations en attente</h1>
+    <p class="text-muted">Un livre ne peut être emprunté que s'il a été réservé.
+        Les réservations sont annulées automatiquement après 24 h.</p>
 
-    {% for type, messages in app.flashes %}
-        {% for message in messages %}
-            <p class="flash-{{ type }}"><strong>{{ message }}</strong></p>
-        {% endfor %}
-    {% endfor %}
-
-    <table border="1" cellpadding="5">
-        <thead>
-            <tr>
-                <th>Livre</th>
-                <th>Étudiant</th>
-                <th>Réservé le</th>
-                <th>Expire le</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for reservation in reservations %}
-            <tr>
-                <td>{{ reservation.livre.titre }}</td>
-                <td>{{ reservation.etudiant }} ({{ reservation.etudiant.email }})</td>
-                <td>{{ reservation.dateReservation|date('d/m/Y H:i') }}</td>
-                <td>{{ reservation.dateReservation|date_modify('+24 hours')|date('d/m/Y H:i') }}</td>
-                <td>
-                    <form method="post" action="{{ path('app_agent_emprunter', {id: reservation.id}) }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token('emprunter' ~ reservation.id) }}">
-                        <button type="submit">Enregistrer l'emprunt</button>
-                    </form>
-                </td>
-            </tr>
-        {% else %}
-            <tr><td colspan="5">Aucune réservation en attente.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
-    <p><a href="{{ path('app_home') }}">← Accueil</a></p>
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Livre</th>
+                        <th>Étudiant</th>
+                        <th>Réservé le</th>
+                        <th>Expire le</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for reservation in reservations %}
+                    <tr>
+                        <td class="fw-semibold">{{ reservation.livre.titre }}</td>
+                        <td>
+                            {{ reservation.etudiant }}<br>
+                            <small class="text-muted">{{ reservation.etudiant.email }}</small>
+                        </td>
+                        <td>{{ reservation.dateReservation|date('d/m/Y H:i') }}</td>
+                        <td>
+                            <span class="badge bg-warning text-dark">
+                                <i class="bi bi-clock"></i>
+                                {{ reservation.dateReservation|date_modify('+24 hours')|date('d/m/Y H:i') }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <form method="post" action="{{ path('app_agent_emprunter', {id: reservation.id}) }}"
+                                  onsubmit="return confirm('Enregistrer l\'emprunt de « {{ reservation.livre.titre|e('js') }} » pour {{ reservation.etudiant|e('js') }} ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('emprunter' ~ reservation.id) }}">
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="bi bi-box-arrow-right"></i> Enregistrer l'emprunt
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-3 d-block"></i> Aucune réservation en attente.
+                    </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 {% endblock %}
