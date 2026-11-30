@@ -20,6 +20,7 @@
     <li><a href="{{ path('app_agent_emprunts') }}">Emprunts et retours</a></li>
     <li><a href="{{ path('app_agent_non_retournes') }}">Livres non retournés</a></li>
     <li><a href="{{ path('app_agent_utilisateurs') }}">Utilisateurs</a></li>
+    <li><a href="{{ path('app_agent_relances') }}">Relances des retards (agent IA)</a></li>
      </ul>
      {% elseif is_granted('ROLE_ETUDIANT') %}
     <p><strong>Espace Étudiant</strong></p>

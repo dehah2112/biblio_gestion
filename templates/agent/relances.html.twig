@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Relances des retards{% endblock %}
+
+{% block body %}
+    <h1>Relances des emprunts en retard (agent IA)</h1>
+
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <p class="flash-{{ type }}"><strong>{{ message }}</strong></p>
+        {% endfor %}
+    {% endfor %}
+
+    <p>{{ nbRetards }} emprunt(s) actuellement en retard.</p>
+
+    <form method="post" action="{{ path('app_agent_relances_generer') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('relance_generer') }}">
+        <button type="submit" {{ nbRetards == 0 ? 'disabled' }}>Générer les relances avec l'IA</button>
+    </form>
+
+    {% if brouillons is not empty %}
+        <h2>Brouillons à valider</h2>
+        <p>Relisez et modifiez chaque e-mail, cochez ceux à envoyer, puis validez.</p>
+
+        <form method="post" action="{{ path('app_agent_relances_envoyer') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('relance_envoyer') }}">
+
+            {% for b in brouillons %}
+                <fieldset style="margin-bottom: 1em">
+                    <legend>
+                        <strong>{{ b.lecteur }}</strong> &lt;{{ b.email }}&gt; —
+                        « {{ b.livre }} » — {{ b.jours }} jour(s) de retard
+                    </legend>
+
+                    <label>Sujet</label><br>
+                    <input type="text" name="relances[{{ b.emprunt_id }}][sujet]"
+                           value="{{ b.sujet }}" size="80" required><br>
+
+                    <label>Message</label><br>
+                    <textarea name="relances[{{ b.emprunt_id }}][corps]"
+                              rows="10" cols="80" required>{{ b.corps }}</textarea><br>
+
+                    <label>
+                        <input type="checkbox" name="relances[{{ b.emprunt_id }}][envoyer]" value="1" checked>
+                        Envoyer cet e-mail
+                    </label>
+                </fieldset>
+            {% endfor %}
+
+            <button type="submit">Valider et envoyer les e-mails cochés</button>
+        </form>
+    {% endif %}
+
+    <p><a href="{{ path('app_home') }}">← Accueil</a></p>
+{% endblock %}
