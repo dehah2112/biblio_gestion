@@ -1,11 +1,10 @@
 ai:
-    # see https://symfony.com/doc/current/ai/components/platform.html
     platform:
-        mistral:
-            api_key: '%env(MISTRAL_API_KEY)%'
+        gemini:
+            api_key: '%env(GEMINI_API_KEY)%'
 
-    # see https://symfony.com/doc/current/ai/bundles/ai-bundle.html
     agent:
-
-    # see https://symfony.com/doc/current/ai/components/store.html
-    store:
+        relance:
+            platform: 'ai.platform.gemini'
+            model: 'gemini-3.5-flash-lite'
+            prompt: 'Tu es l''assistant de la bibliothèque de l''ISET Sfax. Tu réponds toujours en français, de façon courtoise et concise.'

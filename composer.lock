@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ba7048eaf47434ce7fe21d8c73fca1ab",
+    "content-hash": "14d59edc84910ecfbb3fbddb8013235b",
     "packages": [
         {
             "name": "composer/semver",
@@ -2242,29 +2242,31 @@
             "time": "2026-10-22T23:44:24+00:00"
         },
         {
-            "name": "symfony/ai-generic-platform",
+            "name": "symfony/ai-gemini-platform",
             "version": "v0.15.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/symfony/ai-generic-platform.git",
-                "reference": "30bb656d5122c09c03ad1685e33a87e8a0802f37"
+                "url": "https://github.com/symfony/ai-gemini-platform.git",
+                "reference": "e3a93ea9412d89f3b322fe19b1d756b90c68cd1b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-generic-platform/zipball/30bb656d5122c09c03ad1685e33a87e8a0802f37",
-                "reference": "30bb656d5122c09c03ad1685e33a87e8a0802f37",
+                "url": "https://api.github.com/repos/symfony/ai-gemini-platform/zipball/e3a93ea9412d89f3b322fe19b1d756b90c68cd1b",
+                "reference": "e3a93ea9412d89f3b322fe19b1d756b90c68cd1b",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2",
                 "symfony/ai-platform": "^0.15",
-                "symfony/http-client": "^7.3|^8.0"
+                "symfony/http-client": "^7.3|^8.0",
+                "symfony/polyfill-php83": "^1.32"
             },
             "require-dev": {
                 "phpstan/phpstan": "^2.1",
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
-                "phpunit/phpunit": "^11.5.53"
+                "phpunit/phpunit": "^11.5.53",
+                "symfony/ai-agent": "^0.15"
             },
             "type": "symfony-ai-platform",
             "extra": {
@@ -2275,7 +2277,7 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Symfony\\AI\\Platform\\Bridge\\Generic\\": ""
+                    "Symfony\\AI\\Platform\\Bridge\\Gemini\\": ""
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -2296,101 +2298,16 @@
                     "homepage": "https://symfony.com/contributors"
                 }
             ],
-            "description": "Generic platform bridge for Symfony AI",
+            "description": "Google Gemini platform bridge for Symfony AI",
             "keywords": [
                 "Bridge",
+                "Gemini",
                 "ai",
-                "generic",
+                "google",
                 "platform"
             ],
             "support": {
-                "source": "https://github.com/symfony/ai-generic-platform/tree/v0.15.0"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-10-22T23:44:24+00:00"
-        },
-        {
-            "name": "symfony/ai-mistral-platform",
-            "version": "v0.15.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/ai-mistral-platform.git",
-                "reference": "0b875470208ca5a1bf332685c5800ab387383171"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ai-mistral-platform/zipball/0b875470208ca5a1bf332685c5800ab387383171",
-                "reference": "0b875470208ca5a1bf332685c5800ab387383171",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.2",
-                "symfony/ai-generic-platform": "^0.15",
-                "symfony/ai-platform": "^0.15",
-                "symfony/http-client": "^7.3|^8.0"
-            },
-            "require-dev": {
-                "phpstan/phpstan": "^2.1",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "phpstan/phpstan-strict-rules": "^2.0",
-                "phpunit/phpunit": "^11.5.53"
-            },
-            "type": "symfony-ai-platform",
-            "extra": {
-                "thanks": {
-                    "url": "https://github.com/symfony/ai",
-                    "name": "symfony/ai"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\AI\\Platform\\Bridge\\Mistral\\": ""
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Christopher Hertel",
-                    "email": "mail@christopher-hertel.de"
-                },
-                {
-                    "name": "Oskar Stark",
-                    "email": "oskarstark@googlemail.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Mistral platform bridge for Symfony AI",
-            "keywords": [
-                "Bridge",
-                "ai",
-                "mistral",
-                "platform"
-            ],
-            "support": {
-                "source": "https://github.com/symfony/ai-mistral-platform/tree/v0.15.0"
+                "source": "https://github.com/symfony/ai-gemini-platform/tree/v0.15.0"
             },
             "funding": [
                 {
