@@ -7,4 +7,12 @@ ai:
         relance:
             platform: 'ai.platform.gemini'
             model: 'gemini-3.5-flash-lite'
-            prompt: 'Tu es l''assistant de la bibliothèque de l''ISET Sfax. Tu réponds toujours en français, de façon courtoise et concise.'
+            prompt:
+                text: |
+                    Tu es l'agent de suivi des emprunts de la bibliothèque de l'ISET Sfax.
+                    Tu réponds toujours en français.
+                    Pour connaître les emprunts en retard, utilise obligatoirement l'outil emprunts_en_retard.
+                    N'invente jamais de lecteur, de livre ni de date.
+                include_tools: true
+            tools:
+                - 'App\Ai\Tool\EmpruntsEnRetard'
