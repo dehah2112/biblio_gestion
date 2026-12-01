@@ -1,45 +1,54 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Livre index{% endblock %}
+{% block title %}Livres{% endblock %}
 
 {% block body %}
-    <h1>Livre index</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0"><i class="bi bi-book"></i> Gestion des livres</h1>
+        <a href="{{ path('app_livre_new') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Ajouter un livre
+        </a>
+    </div>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Titre</th>
-                <th>NbPages</th>
-                <th>DateEdition</th>
-                <th>NbExemplaires</th>
-                <th>Prix</th>
-                <th>Isbn</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for livre in livres %}
-            <tr>
-                <td>{{ livre.id }}</td>
-                <td>{{ livre.titre }}</td>
-                <td>{{ livre.nbPages }}</td>
-                <td>{{ livre.dateEdition ? livre.dateEdition|date('Y-m-d') : '' }}</td>
-                <td>{{ livre.nbExemplaires }}</td>
-                <td>{{ livre.prix }}</td>
-                <td>{{ livre.isbn }}</td>
-                <td>
-                    <a href="{{ path('app_livre_show', {'id': livre.id}) }}">show</a>
-                    <a href="{{ path('app_livre_edit', {'id': livre.id}) }}">edit</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="8">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
-    <a href="{{ path('app_livre_new') }}">Create new</a>
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Titre</th>
+                        <th>Auteur(s)</th>
+                        <th>Éditeur</th>
+                        <th>Catégorie</th>
+                        <th>ISBN</th>
+                        <th class="text-center">Exemplaires</th>
+                        <th class="text-end">Prix</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for livre in livres %}
+                    <tr>
+                        <td class="fw-semibold">{{ livre.titre }}</td>
+                        <td>{{ livre.auteurs|join(', ') }}</td>
+                        <td>{{ livre.editeur }}</td>
+                        <td><span class="badge bg-primary-subtle text-primary">{{ livre.categorie }}</span></td>
+                        <td><small class="text-muted">{{ livre.isbn }}</small></td>
+                        <td class="text-center">{{ livre.nbExemplaires }}</td>
+                        <td class="text-end">{{ livre.prix|number_format(2, ',', ' ') }} TND</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ path('app_livre_show', {'id': livre.id}) }}" class="btn btn-sm btn-outline-secondary" title="Détails">
+                                <i class="bi bi-eye"></i></a>
+                            <a href="{{ path('app_livre_edit', {'id': livre.id}) }}" class="btn btn-sm btn-outline-primary" title="Modifier">
+                                <i class="bi bi-pencil"></i></a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-3 d-block"></i> Aucun livre enregistré.
+                    </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 {% endblock %}

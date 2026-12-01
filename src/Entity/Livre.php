@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use App\Repository\LivreRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -9,6 +11,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: LivreRepository::class)]
+#[UniqueEntity(fields: ['isbn'], message: 'Un livre avec cet ISBN existe déjà.')]
 class Livre
 {
     #[ORM\Id]
@@ -17,21 +20,33 @@ class Livre
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Length(min: 2, max: 255)]
     private ?string $titre = null;
 
     #[ORM\Column]
+    #[Assert\NotNull]
+    #[Assert\Range(min: 1, max: 5000)]
     private ?int $nbPages = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Assert\NotNull]
+    #[Assert\LessThanOrEqual('today', message: "La date d'édition ne peut pas être dans le futur.")]
     private ?\DateTime $dateEdition = null;
 
     #[ORM\Column]
+    #[Assert\NotNull]
+    #[Assert\Range(min: 1, max: 100)]
     private ?int $nbExemplaires = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[Assert\NotBlank]
+    #[Assert\Range(min: 0.5, max: 1000, notInRangeMessage: 'Le prix doit être compris entre {{ min }} et {{ max }} TND.')]
     private ?string $prix = null;
 
     #[ORM\Column(length: 20, unique: true)]
+    #[Assert\NotBlank]
+    #[Assert\Isbn(message: "Cet ISBN n'est pas valide (10 ou 13 chiffres avec clé de contrôle).")]
     private ?string $isbn = null;
 
     #[ORM\ManyToOne(inversedBy: 'livres')]

@@ -1,46 +1,43 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Livre{% endblock %}
+{% block title %}{{ livre.titre }}{% endblock %}
 
 {% block body %}
-    <h1>Livre</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_livre_index') }}">Livres</a></li>
+            <li class="breadcrumb-item active">{{ livre.titre }}</li>
+        </ol>
+    </nav>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ livre.id }}</td>
-            </tr>
-            <tr>
-                <th>Titre</th>
-                <td>{{ livre.titre }}</td>
-            </tr>
-            <tr>
-                <th>NbPages</th>
-                <td>{{ livre.nbPages }}</td>
-            </tr>
-            <tr>
-                <th>DateEdition</th>
-                <td>{{ livre.dateEdition ? livre.dateEdition|date('Y-m-d') : '' }}</td>
-            </tr>
-            <tr>
-                <th>NbExemplaires</th>
-                <td>{{ livre.nbExemplaires }}</td>
-            </tr>
-            <tr>
-                <th>Prix</th>
-                <td>{{ livre.prix }}</td>
-            </tr>
-            <tr>
-                <th>Isbn</th>
-                <td>{{ livre.isbn }}</td>
-            </tr>
-        </tbody>
-    </table>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <span class="badge bg-primary-subtle text-primary mb-2">{{ livre.categorie }}</span>
+                    <h1 class="h3">{{ livre.titre }}</h1>
+                    <p class="text-muted mb-0"><i class="bi bi-person"></i> {{ livre.auteurs|join(', ') }}</p>
+                </div>
+                <a href="{{ path('app_livre_edit', {'id': livre.id}) }}" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Modifier
+                </a>
+            </div>
 
-    <a href="{{ path('app_livre_index') }}">back to list</a>
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Éditeur</dt>          <dd class="col-sm-9">{{ livre.editeur }}</dd>
+                <dt class="col-sm-3">ISBN</dt>             <dd class="col-sm-9">{{ livre.isbn }}</dd>
+                <dt class="col-sm-3">Date d'édition</dt>   <dd class="col-sm-9">{{ livre.dateEdition|date('d/m/Y') }}</dd>
+                <dt class="col-sm-3">Nombre de pages</dt>  <dd class="col-sm-9">{{ livre.nbPages }}</dd>
+                <dt class="col-sm-3">Exemplaires</dt>      <dd class="col-sm-9">{{ livre.nbExemplaires }}</dd>
+                <dt class="col-sm-3">Prix</dt>             <dd class="col-sm-9">{{ livre.prix|number_format(2, ',', ' ') }} TND</dd>
+            </dl>
+        </div>
+    </div>
 
-    <a href="{{ path('app_livre_edit', {'id': livre.id}) }}">edit</a>
-
-    {{ include('livre/_delete_form.html.twig') }}
+    <div class="d-flex gap-2 mt-3">
+        <a href="{{ path('app_livre_index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+        {{ include('livre/_delete_form.html.twig') }}
+    </div>
 {% endblock %}

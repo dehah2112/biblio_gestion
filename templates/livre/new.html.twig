@@ -1,11 +1,19 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Livre{% endblock %}
+{% block title %}Nouveau livre{% endblock %}
 
 {% block body %}
-    <h1>Create new Livre</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_livre_index') }}">Livres</a></li>
+            <li class="breadcrumb-item active">Nouveau</li>
+        </ol>
+    </nav>
 
-    {{ include('livre/_form.html.twig') }}
-
-    <a href="{{ path('app_livre_index') }}">back to list</a>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-4"><i class="bi bi-plus-circle"></i> Ajouter un livre</h1>
+            {{ include('livre/_form.html.twig') }}
+        </div>
+    </div>
 {% endblock %}
