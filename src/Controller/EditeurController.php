@@ -68,12 +68,23 @@ final class EditeurController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_editeur_delete', methods: ['POST'])]
+        #[Route('/{id}', name: 'app_editeur_delete', methods: ['POST'])]
     public function delete(Request $request, Editeur $editeur, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$editeur->getId(), $request->getPayload()->getString('_token'))) {
+            // un éditeur qui a encore des livres ne peut pas être supprimé (clé étrangère obligatoire)
+            if (!$editeur->getLivres()->isEmpty()) {
+                $this->addFlash('danger', sprintf(
+                    'Impossible de supprimer « %s » : %d livre(s) y sont encore rattaché(s).',
+                    $editeur, count($editeur->getLivres())
+                ));
+
+                return $this->redirectToRoute('app_editeur_show', ['id' => $editeur->getId()]);
+            }
+
             $entityManager->remove($editeur);
             $entityManager->flush();
+            $this->addFlash('success', 'Éditeur supprimé.');
         }
 
         return $this->redirectToRoute('app_editeur_index', [], Response::HTTP_SEE_OTHER);

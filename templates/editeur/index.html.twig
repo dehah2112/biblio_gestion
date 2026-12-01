@@ -1,41 +1,44 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Editeur index{% endblock %}
+{% block title %}Éditeurs{% endblock %}
 
 {% block body %}
-    <h1>Editeur index</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0"><i class="bi bi-building"></i> Gestion des éditeurs</h1>
+        <a href="{{ path('app_editeur_new') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Ajouter un éditeur</a>
+    </div>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>NomEditeur</th>
-                <th>Pays</th>
-                <th>Adresse</th>
-                <th>Telephone</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for editeur in editeurs %}
-            <tr>
-                <td>{{ editeur.id }}</td>
-                <td>{{ editeur.nomEditeur }}</td>
-                <td>{{ editeur.pays }}</td>
-                <td>{{ editeur.adresse }}</td>
-                <td>{{ editeur.telephone }}</td>
-                <td>
-                    <a href="{{ path('app_editeur_show', {'id': editeur.id}) }}">show</a>
-                    <a href="{{ path('app_editeur_edit', {'id': editeur.id}) }}">edit</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="6">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
-    <a href="{{ path('app_editeur_new') }}">Create new</a>
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Éditeur</th>
+                        <th>Pays</th>
+                        <th>Adresse</th>
+                        <th>Téléphone</th>
+                        <th class="text-center">Livres</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for editeur in editeurs %}
+                    <tr>
+                        <td class="fw-semibold">{{ editeur.nomEditeur }}</td>
+                        <td>{{ editeur.pays }}</td>
+                        <td class="text-muted">{{ editeur.adresse }}</td>
+                        <td>{{ editeur.telephone }}</td>
+                        <td class="text-center"><span class="badge bg-secondary">{{ editeur.livres|length }}</span></td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ path('app_editeur_show', {'id': editeur.id}) }}" class="btn btn-sm btn-outline-secondary" title="Détails"><i class="bi bi-eye"></i></a>
+                            <a href="{{ path('app_editeur_edit', {'id': editeur.id}) }}" class="btn btn-sm btn-outline-primary" title="Modifier"><i class="bi bi-pencil"></i></a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4"><i class="bi bi-inbox fs-3 d-block"></i> Aucun éditeur enregistré.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 {% endblock %}

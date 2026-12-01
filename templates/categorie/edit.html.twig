@@ -1,13 +1,17 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Categorie{% endblock %}
+{% block title %}Modifier une catégorie{% endblock %}
 
 {% block body %}
-    <h1>Edit Categorie</h1>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ path('app_categorie_index') }}">Catégories</a></li>
+        <li class="breadcrumb-item active">{{ categorie }}</li>
+    </ol></nav>
 
-    {{ include('categorie/_form.html.twig', {'button_label': 'Update'}) }}
+    <div class="card border-0 shadow-sm"><div class="card-body p-4">
+        <h1 class="h4 mb-4"><i class="bi bi-pencil"></i> Modifier « {{ categorie }} »</h1>
+        {{ include('categorie/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
+    </div></div>
 
-    <a href="{{ path('app_categorie_index') }}">back to list</a>
-
-    {{ include('categorie/_delete_form.html.twig') }}
+    <div class="mt-3">{{ include('categorie/_delete_form.html.twig') }}</div>
 {% endblock %}

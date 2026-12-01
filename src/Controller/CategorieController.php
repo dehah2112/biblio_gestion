@@ -68,12 +68,22 @@ final class CategorieController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_categorie_delete', methods: ['POST'])]
+       #[Route('/{id}', name: 'app_categorie_delete', methods: ['POST'])]
     public function delete(Request $request, Categorie $categorie, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$categorie->getId(), $request->getPayload()->getString('_token'))) {
+            if (!$categorie->getLivres()->isEmpty()) {
+                $this->addFlash('danger', sprintf(
+                    'Impossible de supprimer « %s » : %d livre(s) appartiennent encore à cette catégorie.',
+                    $categorie, count($categorie->getLivres())
+                ));
+
+                return $this->redirectToRoute('app_categorie_show', ['id' => $categorie->getId()]);
+            }
+
             $entityManager->remove($categorie);
             $entityManager->flush();
+            $this->addFlash('success', 'Catégorie supprimée.');
         }
 
         return $this->redirectToRoute('app_categorie_index', [], Response::HTTP_SEE_OTHER);
