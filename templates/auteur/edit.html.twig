@@ -1,13 +1,23 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Auteur{% endblock %}
+{% block title %}Modifier un auteur{% endblock %}
 
 {% block body %}
-    <h1>Edit Auteur</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_auteur_index') }}">Auteurs</a></li>
+            <li class="breadcrumb-item active">{{ auteur }}</li>
+        </ol>
+    </nav>
 
-    {{ include('auteur/_form.html.twig', {'button_label': 'Update'}) }}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-4"><i class="bi bi-pencil"></i> Modifier « {{ auteur }} »</h1>
+            {{ include('auteur/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
+        </div>
+    </div>
 
-    <a href="{{ path('app_auteur_index') }}">back to list</a>
-
-    {{ include('auteur/_delete_form.html.twig') }}
+    <div class="mt-3">
+        {{ include('auteur/_delete_form.html.twig') }}
+    </div>
 {% endblock %}
