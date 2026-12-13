@@ -1,12 +1,8 @@
 # Bibliothèque ISET Sfax — Gestion de bibliothèque et des emprunts
 
-Mini-projet du module **Atelier Framework Web Avancé** (MP DSIR – GLNT, ISET Sfax, 2026/2027).
+Mini-projet du module **Atelier Framework Web Avancé** 
 Application web **Symfony 7.4 LTS** permettant de gérer le catalogue d'une bibliothèque, les réservations
 et les emprunts de livres, avec un **agent IA de suivi des emprunts et de relance**.
-
-Réalisé par : **Dehah M'Seissa** — Encadrant : **M. Faiez Charfi**
-
----
 
 ## Fonctionnalités
 
